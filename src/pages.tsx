@@ -105,6 +105,19 @@ export const NotFoundPage = () => (
   </article>
 );
 
+const DeleteForm = ({ item }: { item: NewsItem }) => (
+  <form
+    method="post"
+    action={`/admin/${item.id}/delete`}
+    data-title={item.title}
+    onsubmit="return confirm('Delete ' + this.dataset.title + '?')"
+  >
+    <button type="submit" class="danger" aria-label={`Delete ${item.title}`}>
+      Delete
+    </button>
+  </form>
+);
+
 export const AdminPage = ({ news }: { news: NewsItem[] }) => (
   <>
     <PageHeading text="Manage news" />
@@ -116,6 +129,7 @@ export const AdminPage = ({ news }: { news: NewsItem[] }) => (
         <tr>
           <th>Title</th>
           <th>Published</th>
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -126,6 +140,16 @@ export const AdminPage = ({ news }: { news: NewsItem[] }) => (
             </td>
             <td>
               <PublishedDate item={item} />
+            </td>
+            <td class="actions">
+              <a
+                class="button"
+                href={`/admin/${item.id}`}
+                aria-label={`Edit ${item.title}`}
+              >
+                Edit
+              </a>
+              <DeleteForm item={item} />
             </td>
           </tr>
         ))}
@@ -191,14 +215,6 @@ export const EditNewsPage = ({ item }: { item: NewsItem }) => (
   <>
     <PageHeading text="Edit news" />
     <NewsForm item={item} />
-    <form
-      method="post"
-      action={`/admin/${item.id}/delete`}
-      onsubmit="return confirm('Delete this news item?')"
-    >
-      <button type="submit" class="danger">
-        Delete
-      </button>
-    </form>
+    <DeleteForm item={item} />
   </>
 );

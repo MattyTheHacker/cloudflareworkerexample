@@ -196,7 +196,6 @@ button {
 }
 
 .danger {
-  margin-top: 2rem;
   background: var(--red);
 }
 
@@ -208,13 +207,22 @@ table {
 
 th,
 td {
-  padding: 0.75rem 0.5rem;
+  padding: 0.75rem 0.25rem;
   border-bottom: 1px solid var(--border);
   text-align: left;
 }
 
+td:first-child {
+  min-width: 6.5rem;
+  overflow-wrap: anywhere;
+}
+
 form {
   max-width: 42rem;
+}
+
+form + form {
+  margin-top: 2rem;
 }
 
 label {
@@ -262,6 +270,17 @@ markdown-toolbar > * {
   color: var(--text);
   font-size: 1rem;
   cursor: pointer;
+}
+
+.actions > * {
+  display: inline-block;
+  margin: 0.25rem 0.25rem 0.25rem 0;
+}
+
+.actions .button,
+.actions button {
+  padding: 0.25rem 0.75rem;
+  font-size: 1rem;
 }
 
 footer {

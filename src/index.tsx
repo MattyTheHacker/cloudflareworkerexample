@@ -94,7 +94,7 @@ app.get("/admin/new", (c) => c.render(<AddNewsPage />));
 
 app.post("/admin/new", async (c) => {
   await addNews(c.env.DB, await c.req.parseBody<NewsFields>());
-  return c.redirect("/news");
+  return c.redirect("/admin");
 });
 
 app.post("/admin/images", async (c) => {
@@ -119,7 +119,7 @@ app.post("/admin/:id", async (c) => {
   if (!oldItem) return c.notFound();
   await updateNews(c.env.DB, id, await c.req.parseBody<NewsFields>());
   await deleteUnusedImages(c.env, oldItem.body);
-  return c.redirect(`/news/${id}`);
+  return c.redirect("/admin");
 });
 
 app.post("/admin/:id/delete", async (c) => {
