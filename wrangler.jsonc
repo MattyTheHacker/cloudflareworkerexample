@@ -1,0 +1,28 @@
+{
+  "name": "silsden-news",
+  "main": "src/index.tsx",
+  "compatibility_date": "2026-12-01",
+  "build": {
+    "command": "esbuild browser/editor.ts --bundle --minify --outfile=dist/editor.js",
+    "watch_dir": ["browser", "src"]
+  },
+  "rules": [
+    {
+      "type": "Text",
+      "globs": ["**/*.css", "**/dist/editor.js"],
+      "fallthrough": true
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "silsden-news",
+      "database_id": "6b244a19-d16b-472a-949b-9296f2ee5aa8"
+    }
+  ],
+  "images": { "binding": "IMAGES" },
+  "r2_buckets": [
+    { "binding": "IMAGE_BUCKET", "bucket_name": "silsden-news-images" }
+  ],
+  "access": { "dev": { "aud": "local-development" } }
+}
