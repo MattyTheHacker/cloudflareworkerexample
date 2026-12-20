@@ -32,7 +32,7 @@ async function deleteUnusedImages(env: Env, oldBody: string) {
   const unusedIds = uploadedImageIds(oldBody).filter(
     (id) => !usedIds.includes(id),
   );
-  await env.IMAGE_BUCKET.delete(unusedIds);
+  if (unusedIds.length) await env.IMAGE_BUCKET.delete(unusedIds);
 }
 
 app.use(layout, async (c, next) => {
