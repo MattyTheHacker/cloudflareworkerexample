@@ -121,6 +121,10 @@ const DeleteForm = ({ item }: { item: NewsItem }) => (
 export const AdminPage = ({ news }: { news: NewsItem[] }) => (
   <>
     <PageHeading text="Manage news" />
+    <p>
+      New and edited news goes live once another staff member opens it and
+      presses Approve.
+    </p>
     <a class="button" href="/admin/new">
       Add news
     </a>
@@ -128,7 +132,8 @@ export const AdminPage = ({ news }: { news: NewsItem[] }) => (
       <thead>
         <tr>
           <th>Title</th>
-          <th>Published</th>
+          <th>Date</th>
+          <th>Status</th>
           <th>Actions</th>
         </tr>
       </thead>
@@ -141,6 +146,7 @@ export const AdminPage = ({ news }: { news: NewsItem[] }) => (
             <td>
               <PublishedDate item={item} />
             </td>
+            <td>{item.approved ? "Live" : "Waiting for approval"}</td>
             <td class="actions">
               <a
                 class="button"
@@ -192,7 +198,7 @@ const NewsForm = ({ item }: { item?: NewsItem }) => (
       {item?.body}
     </textarea>
     <button type="submit" id="publish">
-      Publish
+      Send for approval
     </button>
     <section
       id="preview"
@@ -211,10 +217,21 @@ export const AddNewsPage = () => (
   </>
 );
 
-export const EditNewsPage = ({ item }: { item: NewsItem }) => (
+export const EditNewsPage = ({
+  item,
+  email,
+}: {
+  item: NewsItem;
+  email: string;
+}) => (
   <>
     <PageHeading text="Edit news" />
     <NewsForm item={item} />
+    {!item.approved && item.edited_by !== email && (
+      <form method="post" action={`/admin/${item.id}/approve`}>
+        <button type="submit">Approve</button>
+      </form>
+    )}
     <DeleteForm item={item} />
   </>
 );

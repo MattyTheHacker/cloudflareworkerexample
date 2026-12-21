@@ -24,6 +24,11 @@
   "r2_buckets": [
     { "binding": "IMAGE_BUCKET", "bucket_name": "silsden-news-images" }
   ],
-  "access": { "dev": { "aud": "local-development" } },
+  "access": {
+    "dev": {
+      "aud": "local-development",
+      "identity": { "email": "staff@example.com" }
+    }
+  },
   "observability": { "logs": { "enabled": true, "invocation_logs": true } }
 }

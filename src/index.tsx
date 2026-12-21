@@ -4,8 +4,10 @@ import editorScript from "../dist/editor.js";
 import { layout } from "./layout";
 import {
   addNews,
+  approveNews,
   deleteNews,
   findNews,
+  listLiveNews,
   listNews,
   type NewsFields,
   updateNews,
@@ -24,7 +26,9 @@ import {
 } from "./pages";
 import styles from "./styles.css";
 
-const app = new Hono<{ Bindings: Env }>({ strict: false });
+const app = new Hono<{ Bindings: Env; Variables: { email: string } }>({
+  strict: false,
+});
 
 async function deleteUnusedImages(env: Env, oldBody: string) {
   const news = await listNews(env.DB);
@@ -41,7 +45,9 @@ app.use(layout, async (c, next) => {
 });
 
 app.use("/admin/*", csrf(), async (c, next) => {
-  if (!c.executionCtx.access) return c.text("Staff login required", 403);
+  const identity = await c.executionCtx.access?.getIdentity();
+  if (!identity?.email) return c.text("Staff login required", 403);
+  c.set("email", identity.email);
   await next();
 });
 
@@ -68,17 +74,17 @@ app.get("/images/:id", async (c) => {
 });
 
 app.get("/", async (c) => {
-  const news = await listNews(c.env.DB);
+  const news = await listLiveNews(c.env.DB);
   return c.render(<HomePage latestNews={news.slice(0, 3)} />);
 });
 
 app.get("/news", async (c) =>
-  c.render(<NewsListPage news={await listNews(c.env.DB)} />),
+  c.render(<NewsListPage news={await listLiveNews(c.env.DB)} />),
 );
 
 app.get("/news/:id", async (c) => {
   const item = await findNews(c.env.DB, c.req.param("id"));
-  if (!item) return c.notFound();
+  if (!item?.approved) return c.notFound();
   return c.render(<NewsItemPage item={item} />);
 });
 
@@ -93,7 +99,7 @@ app.get("/admin", async (c) =>
 app.get("/admin/new", (c) => c.render(<AddNewsPage />));
 
 app.post("/admin/new", async (c) => {
-  await addNews(c.env.DB, await c.req.parseBody<NewsFields>());
+  await addNews(c.env.DB, await c.req.parseBody<NewsFields>(), c.get("email"));
   return c.redirect("/admin");
 });
 
@@ -110,15 +116,25 @@ app.post("/admin/images", async (c) => {
 app.get("/admin/:id", async (c) => {
   const item = await findNews(c.env.DB, c.req.param("id"));
   if (!item) return c.notFound();
-  return c.render(<EditNewsPage item={item} />);
+  return c.render(<EditNewsPage item={item} email={c.get("email")} />);
 });
 
 app.post("/admin/:id", async (c) => {
   const id = c.req.param("id");
   const oldItem = await findNews(c.env.DB, id);
   if (!oldItem) return c.notFound();
-  await updateNews(c.env.DB, id, await c.req.parseBody<NewsFields>());
+  await updateNews(
+    c.env.DB,
+    id,
+    await c.req.parseBody<NewsFields>(),
+    c.get("email"),
+  );
   await deleteUnusedImages(c.env, oldItem.body);
+  return c.redirect("/admin");
+});
+
+app.post("/admin/:id/approve", async (c) => {
+  await approveNews(c.env.DB, c.req.param("id"), c.get("email"));
   return c.redirect("/admin");
 });
 
