@@ -1,6 +1,5 @@
 import { Hono } from "hono";
 import { csrf } from "hono/csrf";
-import editorScript from "../dist/editor.js";
 import { layout } from "./layout";
 import {
   addNews,
@@ -22,7 +21,6 @@ import {
   NewsListPage,
   NotFoundPage,
 } from "./pages";
-import styles from "./styles.css";
 
 const app = new Hono<{ Bindings: Env }>({ strict: false });
 
@@ -49,14 +47,6 @@ app.notFound((c) => {
   c.status(404);
   return c.render(<NotFoundPage />);
 });
-
-app.get("/styles.css", (c) =>
-  c.body(styles, 200, { "Content-Type": "text/css" }),
-);
-
-app.get("/editor.js", (c) =>
-  c.body(editorScript, 200, { "Content-Type": "text/javascript" }),
-);
 
 app.get("/images/:id", async (c) => {
   const image = await c.env.IMAGE_BUCKET.get(c.req.param("id"));

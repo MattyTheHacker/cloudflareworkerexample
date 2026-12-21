@@ -3,16 +3,10 @@
   "main": "src/index.tsx",
   "compatibility_date": "2026-12-01",
   "build": {
-    "command": "esbuild browser/editor.ts --bundle --minify --outfile=dist/editor.js",
+    "command": "esbuild browser/editor.ts browser/styles.css --bundle --minify --outdir=dist",
     "watch_dir": ["browser", "src"]
   },
-  "rules": [
-    {
-      "type": "Text",
-      "globs": ["**/*.css", "**/dist/editor.js"],
-      "fallthrough": true
-    }
-  ],
+  "assets": { "directory": "dist" },
   "d1_databases": [
     {
       "binding": "DB",
